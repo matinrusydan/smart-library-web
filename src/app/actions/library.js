@@ -37,17 +37,20 @@ function action(operation) {
 export async function saveBookAction(previousState, formData) {
   return action(async (values, id) => {
     const payload = bookInput(values);
-    if (!id) return save("books", { ...payload, stock_available: payload.stock_total }, null);
+    if (!id) return save("books", { ...payload, stock_available: payload.stock_total - payload.stock_damaged - payload.stock_lost }, null);
     const bookId = positiveId(id);
     const expectedTotal = Number(values.expectedStockTotal);
     if (!Number.isSafeInteger(expectedTotal) || expectedTotal < 0) return { error: "Data stok sudah berubah. Muat ulang daftar buku." };
     await requireUser(["superadmin", "petugas"]);
     try {
       return await db.transaction(async (trx) => {
-        const current = await trx("books").select("stock_total", "stock_available").where({ id: bookId }).forUpdate().first();
+        const current = await trx("books").select("stock_total", "stock_available", "stock_damaged", "stock_lost").where({ id: bookId }).forUpdate().first();
         if (!current) return { error: "Data tidak ditemukan" };
         if (Number(current.stock_total) !== expectedTotal) return { error: "Data stok sudah berubah. Muat ulang daftar buku." };
-        const available = availableAfterStockEdit(Number(current.stock_total), Number(current.stock_available), payload.stock_total);
+        const available = availableAfterStockEdit(
+          { total: Number(current.stock_total), available: Number(current.stock_available), damaged: Number(current.stock_damaged), lost: Number(current.stock_lost) },
+          { total: payload.stock_total, damaged: payload.stock_damaged, lost: payload.stock_lost },
+        );
         const [updated] = await trx("books").where({ id: bookId }).update({ ...payload, stock_available: available, updated_at: trx.fn.now() }).returning("id");
         return { success: true, id: updated.id };
       });

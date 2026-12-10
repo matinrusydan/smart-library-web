@@ -30,8 +30,11 @@ export function searchText(value) {
 
 export function bookInput(value = {}) {
   const stockTotal = Number(value.stockTotal);
+  const stockDamaged = countField(value.damaged ?? value.stockDamaged, "Jumlah buku rusak");
+  const stockLost = countField(value.lost ?? value.stockLost, "Jumlah buku hilang");
   const publicationYear = value.publicationYear == null || value.publicationYear === "" ? null : Number(value.publicationYear);
   if (value.stockAvailable !== undefined || !Number.isSafeInteger(stockTotal) || stockTotal < 0) throw new InputError("Jumlah stok tidak valid");
+  if (stockDamaged + stockLost > stockTotal) throw new InputError("Buku rusak dan hilang tidak boleh melebihi jumlah stok");
   if (publicationYear !== null && (!Number.isInteger(publicationYear) || publicationYear < 0 || publicationYear > new Date().getFullYear() + 1)) throw new InputError("Tahun terbit tidak valid");
   return {
     category_id: positiveId(value.categoryId, "Kategori"),
@@ -41,12 +44,29 @@ export function bookInput(value = {}) {
     publisher: cleanString(value.publisher, "Penerbit", 180, { required: false }),
     publication_year: publicationYear,
     stock_total: stockTotal,
+    stock_damaged: stockDamaged,
+    stock_lost: stockLost,
   };
 }
 
-export function availableAfterStockEdit(previousTotal, previousAvailable, nextTotal) {
-  if (![previousTotal, previousAvailable, nextTotal].every(Number.isSafeInteger) || previousTotal < 0 || previousAvailable < 0 || previousAvailable > previousTotal || nextTotal < previousTotal - previousAvailable) throw new InputError("Jumlah stok lebih kecil dari buku yang sedang dipinjam");
-  return nextTotal - (previousTotal - previousAvailable);
+function countField(value, label) {
+  if (value == null || value === "") return 0;
+  const amount = Number(value);
+  if (!Number.isSafeInteger(amount) || amount < 0) throw new InputError(`${label} tidak valid`);
+  return amount;
+}
+
+// Keeps copies that are currently borrowed out of the recalculated availability.
+export function availableAfterStockEdit(previous, next) {
+  const total = Number(previous?.total), available = Number(previous?.available);
+  const damaged = Number(previous?.damaged ?? 0), lost = Number(previous?.lost ?? 0);
+  const nextTotal = Number(next?.total), nextDamaged = Number(next?.damaged ?? 0), nextLost = Number(next?.lost ?? 0);
+  if (![total, available, damaged, lost, nextTotal, nextDamaged, nextLost].every(Number.isSafeInteger) || [total, available, damaged, lost, nextTotal, nextDamaged, nextLost].some((value) => value < 0)) throw new InputError("Jumlah stok tidak valid");
+  const borrowed = total - available - damaged - lost;
+  if (borrowed < 0) throw new InputError("Jumlah stok tidak valid");
+  const nextAvailable = nextTotal - borrowed - nextDamaged - nextLost;
+  if (nextAvailable < 0) throw new InputError("Jumlah stok lebih kecil dari buku yang sedang dipinjam");
+  return nextAvailable;
 }
 
 export function categoryInput(value = {}) {

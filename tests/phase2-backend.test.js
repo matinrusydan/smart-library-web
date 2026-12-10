@@ -24,11 +24,24 @@ test("book, category and student validators enforce schema-compatible values", a
 
 test("catalog edits preserve borrowed copies and reject tampered availability", async () => {
   const { availableAfterStockEdit, bookInput } = await import("../src/server/validation.js");
-  assert.equal(availableAfterStockEdit(10, 7, 12), 9);
-  assert.equal(availableAfterStockEdit(10, 7, 3), 0);
-  assert.throws(() => availableAfterStockEdit(10, 7, 2));
-  assert.throws(() => availableAfterStockEdit(10, 11, 12));
+  assert.equal(availableAfterStockEdit({ total: 10, available: 7 }, { total: 12 }), 9);
+  assert.equal(availableAfterStockEdit({ total: 10, available: 7 }, { total: 3 }), 0);
+  assert.throws(() => availableAfterStockEdit({ total: 10, available: 7 }, { total: 2 }));
+  assert.throws(() => availableAfterStockEdit({ total: 10, available: 11 }, { total: 12 }));
   assert.throws(() => bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "4", stockAvailable: "4" }));
+});
+
+test("book condition keeps damaged and lost copies inside the total", async () => {
+  const { availableAfterStockEdit, bookInput } = await import("../src/server/validation.js");
+  assert.equal(bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "10", damaged: "2", lost: "1" }).stock_damaged, 2);
+  assert.equal(bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "10" }).stock_lost, 0);
+  assert.throws(() => bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "4", damaged: "3", lost: "2" }));
+  assert.throws(() => bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "4", damaged: "-1" }));
+  assert.throws(() => bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "4", lost: "1.5" }));
+  assert.equal(bookInput({ categoryId: "2", title: "T", author: "A", stockTotal: "4", damaged: "2", lost: "2" }).stock_lost, 2);
+  assert.equal(availableAfterStockEdit({ total: 10, available: 5, damaged: 2, lost: 1 }, { total: 12, damaged: 2, lost: 1 }), 7);
+  assert.equal(availableAfterStockEdit({ total: 10, available: 5, damaged: 2, lost: 1 }, { total: 10, damaged: 3, lost: 1 }), 4);
+  assert.throws(() => availableAfterStockEdit({ total: 10, available: 5, damaged: 2, lost: 1 }, { total: 10, damaged: 5, lost: 4 }));
 });
 
 test("dashboard summary uses database counts and emits recent borrowing fields", () => {

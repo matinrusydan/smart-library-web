@@ -95,11 +95,30 @@ async function stockPage(input) {
     base.where((q) => q.whereILike("b.title", term).orWhereILike("b.isbn", term).orWhereILike("c.name", term));
   }
   const [summaryRow, rows] = await Promise.all([
-    base.clone().select(db.raw("count(b.id)::int as total_titles"), db.raw("coalesce(sum(b.stock_total), 0)::bigint as total_copies"), db.raw("coalesce(sum(b.stock_available), 0)::bigint as available_copies")).first(),
-    base.clone().select("b.id", "b.title", "b.isbn", "c.name as category", "b.stock_total", "b.stock_available")
+    base.clone().select(
+      db.raw("count(b.id)::int as total_titles"),
+      db.raw("coalesce(sum(b.stock_total), 0)::bigint as total_copies"),
+      db.raw("coalesce(sum(b.stock_available), 0)::bigint as available_copies"),
+      db.raw("coalesce(sum(b.stock_damaged), 0)::bigint as damaged_copies"),
+      db.raw("coalesce(sum(b.stock_lost), 0)::bigint as lost_copies"),
+    ).first(),
+    base.clone().select("b.id", "b.title", "b.isbn", "c.name as category", "b.stock_total", "b.stock_available", "b.stock_damaged", "b.stock_lost")
       .orderBy("b.title").orderBy("b.id").limit(input.pageSize).offset(input.offset),
   ]);
-  return { total: Number(summaryRow.total_titles), summary: { totalTitles: Number(summaryRow.total_titles), totalCopies: Number(summaryRow.total_copies), availableCopies: Number(summaryRow.available_copies) }, items: rows.map((row) => ({ id: big(row.id), code: row.isbn || big(row.id), title: row.title, isbn: row.isbn, category: row.category, stockTotal: Number(row.stock_total), stockAvailable: Number(row.stock_available), borrowed: Number(row.stock_total) - Number(row.stock_available) })) };
+  return {
+    total: Number(summaryRow.total_titles),
+    summary: {
+      totalTitles: Number(summaryRow.total_titles),
+      totalCopies: Number(summaryRow.total_copies),
+      availableCopies: Number(summaryRow.available_copies),
+      damagedCopies: Number(summaryRow.damaged_copies),
+      lostCopies: Number(summaryRow.lost_copies),
+    },
+    items: rows.map((row) => {
+      const total = Number(row.stock_total), available = Number(row.stock_available), damaged = Number(row.stock_damaged), lost = Number(row.stock_lost);
+      return { id: big(row.id), code: row.isbn || big(row.id), title: row.title, isbn: row.isbn, category: row.category, stockTotal: total, stockAvailable: available, stockDamaged: damaged, stockLost: lost, borrowed: Math.max(0, total - available - damaged - lost) };
+    }),
+  };
 }
 
 export async function listCirculation(args = {}) {

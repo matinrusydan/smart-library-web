@@ -27,7 +27,7 @@ async function list(table, args, columns, filter) {
 }
 
 export async function listBooks(args = {}) {
-  return list("books", args, ["id", "category_id as categoryId", "isbn", "title", "author", "publisher", "publication_year as publicationYear", "stock_total as stockTotal", "stock_available as stockAvailable"], (q, term) => q.where((where) => where.whereILike("title", `%${term}%`).orWhereILike("author", `%${term}%`).orWhereILike("isbn", `%${term}%`)));
+  return list("books", args, ["id", "category_id as categoryId", "isbn", "title", "author", "publisher", "publication_year as publicationYear", "stock_total as stockTotal", "stock_available as stockAvailable", "stock_damaged as stockDamaged", "stock_lost as stockLost"], (q, term) => q.where((where) => where.whereILike("title", `%${term}%`).orWhereILike("author", `%${term}%`).orWhereILike("isbn", `%${term}%`)));
 }
 
 export async function listCategories(args = {}) {

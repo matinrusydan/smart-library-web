@@ -1,8 +1,9 @@
 import "./globals.css";
 import { themeInitScript } from "./theme-init";
+import { BRAND_NAME } from "@/lib/branding";
 
 export const metadata = {
-  title: "Smart Library",
+  title: BRAND_NAME,
   description: "Sistem informasi perpustakaan sekolah",
 };
 

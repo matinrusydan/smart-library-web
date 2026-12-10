@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BRAND_NAME } from "@/lib/branding";
 
 const groups = [
   { title: "Dashboard", items: [["Dashboard", "/", "dashboard"]] },
@@ -20,11 +21,11 @@ export function Sidebar({ user }) {
   const pathname = usePathname();
   return <>
       <div className="flex items-center justify-between border-b border-white/10 bg-sidebar px-[20px] py-3 text-white min-[861px]:hidden">
-      <Link href="/" prefetch={false} className="flex items-center gap-3"><Brand/><span><b className="block text-sm">Digital Library</b><small className="text-white/60">Panel Petugas</small></span></Link>
+      <Link href="/" prefetch={false} className="flex items-center gap-3"><Brand/><span><b className="block text-sm">{BRAND_NAME}</b><small className="text-white/60">Panel Petugas</small></span></Link>
       <button type="button" aria-expanded={open} aria-controls="mobile-primary-nav" onClick={() => setOpen(v => !v)} className="min-h-[40px] rounded-lg border border-white/20 px-[12px] py-[8px] text-sm">{open ? "Tutup" : "Menu"}</button>
     </div>
     <aside className="hidden h-dvh min-h-0 flex-col overflow-hidden bg-sidebar text-white min-[861px]:sticky min-[861px]:top-0 min-[861px]:flex min-[861px]:h-screen">
-      <Link href="/" prefetch={false} className="flex min-h-[74px] items-center gap-3 border-b border-white/10 px-[20px]"><Brand/><span><span className="block font-display text-[15px] font-bold">Digital Library</span><span className="block text-xs text-white/60">Panel Petugas</span></span></Link>
+      <Link href="/" prefetch={false} className="flex min-h-[74px] items-center gap-3 border-b border-white/10 px-[20px]"><Brand/><span><span className="block font-display text-[15px] font-bold">{BRAND_NAME}</span><span className="block text-xs text-white/60">Panel Petugas</span></span></Link>
       <Navigation pathname={pathname} user={user}/>
       <div className="mt-auto border-t border-white/10 p-[16px]"><button type="button" onClick={() => window.dispatchEvent(new Event("smart-library:request-logout"))} className="flex min-h-[40px] w-full items-center gap-3 rounded-lg px-[12px] py-[10px] text-sm text-white/70 transition hover:bg-red-900/30 hover:text-white"><Icon name="logout"/>Keluar Akun</button></div>
     </aside>

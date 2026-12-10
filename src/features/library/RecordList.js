@@ -109,7 +109,7 @@ export function RecordList({
           </span>
         ),
       },
-      { key: "stock", label: "Stok", render: (row) => `${row.stockAvailable ?? 0} / ${row.stockTotal ?? 0}` },
+      { key: "stock", label: "Stok", render: (row) => <div><span>{`${row.stockAvailable ?? 0} / ${row.stockTotal ?? 0}`}</span>{(row.stockDamaged > 0 || row.stockLost > 0) && <small className="block text-[11px] text-muted">{`R ${row.stockDamaged ?? 0} · H ${row.stockLost ?? 0}`}</small>}</div> },
       { key: "actions", label: "Aksi", render: renderActions },
     ];
   } else if (kind === "categories") {

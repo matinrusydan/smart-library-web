@@ -12,4 +12,6 @@ Website hanya memiliki dua role: `superadmin` dan `petugas`. Keduanya boleh meng
 4. Logout mencabut session dan menghapus cookie; session kedaluwarsa atau dicabut ditolak.
 5. Login, logout, akses tanpa session, akses role salah, perubahan data, dan kebocoran pesan error diuji sebelum Gate 2 disetujui.
 
+Kolom kata sandi pada halaman login disamarkan secara default. Tombol tampil/sembunyikan hanya mengubah visibilitas di browser agar petugas bisa memeriksa salah ketik; alur autentikasi di server tetap sama.
+
 **Status:** sesi, login/logout, dan pemeriksaan otorisasi diimplementasikan. Migration 002 telah diterapkan pada PostgreSQL 16 `smart_library` dan tidak ada migration pending. Pengujian anonim membuktikan halaman terlindungi mengalihkan ke login dan API daftar mengembalikan 401. Belum ada pengujian login/logout terautentikasi maupun penolakan role salah dengan browser; jangan menganggap pemeriksaan anonim sebagai bukti seluruh alur autentikasi benar. Pengaturan `pg_hba.conf` untuk kewajiban password pada localhost belum diverifikasi.

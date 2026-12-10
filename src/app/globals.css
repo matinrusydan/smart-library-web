@@ -13,6 +13,7 @@
   --color-accent: var(--ac);
   --color-danger: var(--bad);
   --color-danger-soft: var(--color-danger-soft);
+  --color-info: var(--inf);
   --color-success: var(--ok);
   --color-soft: var(--soft);
   --color-sidebar: var(--sb-bg);

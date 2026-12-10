@@ -13,6 +13,7 @@
   --bad: #B3372F;
   --ok: #2E7D4F;
   --soft: #E6EEF1;
+  --inf: #2E6FA8;
   --color-bg: var(--bg);
   --color-surface: var(--sf);
   --color-text: var(--ink);
@@ -102,6 +103,7 @@
   --bad: #E57B72;
   --ok: #6CC28F;
   --color-danger-soft: #382426;
+  --inf: #7FB4E0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -118,5 +120,6 @@
     --bad: #E57B72;
     --ok: #6CC28F;
     --color-danger-soft: #382426;
+    --inf: #7FB4E0;
   }
 }

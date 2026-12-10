@@ -34,7 +34,9 @@ function RecordForm({ kind, record, categories, onClose, onSaved }) {
           <Input name="publisher" label="Penerbit" record={record} required={false} /><Input name="publicationYear" label="Tahun terbit" record={record} type="number" required={false} />
           <label className="block text-sm font-medium" htmlFor="record-categoryId">Kategori<select id="record-categoryId" name="categoryId" required defaultValue={record?.categoryId ?? ""} className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2.5 font-normal"><option value="">Pilih kategori</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
           <Input name="stockTotal" label="Jumlah stok" record={record} type="number" />
-          <p className="self-end text-sm text-muted">Stok tersedia dihitung otomatis dari jumlah stok dan peminjaman aktif.</p>
+          <Input name="stockDamaged" label="Rusak" record={record} type="number" required={false} />
+          <Input name="stockLost" label="Hilang" record={record} type="number" required={false} />
+          <p className="text-sm text-muted sm:col-span-2">Stok tersedia dihitung otomatis dari jumlah stok dikurangi buku dipinjam, rusak, dan hilang.</p>
         </>}
         {kind === "categories" && <>
           <Input name="name" label="Kategori" record={record} />
